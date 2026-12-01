@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ECE LAB INWARD BOOK – NIT WARANGAL</title>
+<style>
+  :root {
+    --navy: #102A43;
+    --navy-light: #243B53;
+    --bg: #F0F4F8;
+    --white: #FFFFFF;
+    --border: #BCCCDC;
+    --rule: #C6DBF0;
+    --red: #B91C1C;
+    --green: #146C43;
+    --gold: #F0B429;
+    --muted: #52606D;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: #1F2933; padding-bottom: 72px; }
+  header {
+    background: var(--navy); color: #fff; text-align: center;
+    padding: 12px 10px 10px; border-bottom: 3px solid var(--gold);
+    position: sticky; top: 0; z-index: 50;
+  }
+  header .inst { font-size: 13px; font-weight: 800; letter-spacing: 0.4px; }
+  header .dept { font-size: 10.5px; color: #BCCCDC; margin-top: 2px; }
+  header .app { font-size: 12px; color: var(--gold); font-weight: 700; margin-top: 3px; letter-spacing: 0.8px; }
+  .nav-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; background: var(--navy);
+    display: flex; z-index: 60; border-top: 1px solid #243B53;
+  }
+  .nav-btn {
+    flex: 1; background: none; border: none; color: #BCCCDC; padding: 10px 2px;
+    font-size: 10px; font-weight: 700; cursor: pointer;
+  }
+  .nav-btn.active { background: #fff; color: var(--navy); }
+  .container { max-width: 960px; margin: 0 auto; padding: 12px; }
+  .card {
+    background: var(--white); border: 1px solid #D9E2EC; border-radius: 8px;
+    padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(16,42,67,0.06);
+  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .kpi {
+    background: #fff; border: 1px solid #CBD2D9; border-top: 4px solid var(--navy);
+    border-radius: 6px; padding: 10px; text-align: center;
+  }
+  .kpi .lbl { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .kpi .val { font-size: 18px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button.btn {
+    background: var(--navy); color: #fff; border: none; border-radius: 6px;
+    padding: 11px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  button.btn.green { background: var(--green); }
+  button.btn.red { background: var(--red); }
+  button.btn.sec { background: #fff; color: var(--navy); border: 1px solid #829AB1; }
+  button.btn:disabled { opacity: 0.45; }
+  label.fld { display: block; font-size: 11.5px; font-weight: 700; color: var(--navy); margin: 8px 0 4px; }
+  input, textarea, select {
+    width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; background: #fff; color: #1F2933;
+  }
+  input[readonly] { background: #EBF2F8; font-weight: 700; color: var(--navy-light); }
+  textarea { min-height: 92px; resize: vertical; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  /* Ruled Physical Register Paper */
+  .paper {
+    background: #fff; border: 2px solid #829AB1; border-radius: 4px; overflow: hidden;
+  }
+  .paper-hdr {
+    background: #EBF2F8; color: var(--navy); text-align: center; padding: 10px;
+    border-bottom: 2px solid var(--navy); font-size: 11.5px; line-height: 1.45;
+  }
+  .ruled-entry {
+    position: relative; padding: 12px 12px 10px 20px; border-bottom: 1.5px solid #9FB3C8;
+    background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 23px, #DCEBFA 24px);
+  }
+  .ruled-entry::before {
+    content: ""; position: absolute; left: 10px; top: 0; bottom: 0; width: 1.5px; background: #F5B7B1;
+  }
+  .ruled-entry.struck { background-color: #FEF2F2; }
+  .entry-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .sno-pill { background: var(--navy); color: #fff; font-weight: 800; font-size: 11px; padding: 3px 8px; border-radius: 4px; }
+  .dt-txt { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .desc-txt { font-size: 13.5px; line-height: 1.55; white-space: pre-wrap; margin: 6px 0; }
+  .struck .desc-txt, .struck .person-txt { text-decoration: line-through; color: #616E7C; }
+  .entry-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  .sig-img { max-width: 140px; max-height: 54px; border: 1px solid #D9E2EC; background: #fff; padding: 2px; }
+  .strike-banner {
+    background: #FEE2E2; color: #991B1B; border: 1px solid #F87171; border-radius: 4px;
+    padding: 6px 8px; font-size: 11px; margin-top: 8px; font-weight: 600;
+  }
+  .comments-box {
+    background: #F8FAFC; border-left: 3px solid var(--navy-light);
+    padding: 6px 10px; margin-top: 8px; font-size: 11.5px;
+  }
+  .entry-actions { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; }
+  .entry-actions button { padding: 6px 10px; font-size: 11px; }
+
+  /* Signature Pad */
+  #sigCanvas {
+    width: 100%; height: 165px; border: 1.5px solid #829AB1; border-radius: 6px;
+    background: #fff; touch-action: none; display: block;
+  }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(16,42,67,0.6); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 8px; width: 100%; max-width: 540px;
+    max-height: 90vh; overflow-y: auto; padding: 16px;
+  }
+  .hidden { display: none !important; }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.tbl th { background: var(--navy); color: #fff; padding: 7px 6px; text-align: left; }
+  table.tbl td { border-bottom: 1px solid #D9E2EC; padding: 7px 6px; vertical-align: top; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inst">NATIONAL INSTITUTE OF TECHNOLOGY WARANGAL</div>
+  <div class="dept">DEPARTMENT OF ELECTRONICS AND COMMUNICATION ENGINEERING</div>
+  <div class="app">ECE LAB INWARD BOOK</div>
+</header>
+
+<div class="container">
+  <!-- FIRST-RUN SETUP / CREATE NEW REGISTER -->
+  <div id="view-setup" class="card hidden">
+    <h3 style="margin:0 0 6px;color:var(--navy);">CREATE LAB INWARD BOOK</h3>
+    <p style="font-size:12px;color:var(--muted);margin-top:0;">
+      All fields are mandatory. Configuration is frozen after creation and audited in Settings.
+    </p>
+    <label class="fld">Laboratory Name *</label>
+    <input id="setup-lab" placeholder="e.g., EDA Laboratory" />
+    <label class="fld">Faculty Name / Lab Incharge Name *</label>
+    <input id="setup-faculty" placeholder="e.g., Lab Incharge" />
+    <label class="fld">Room Number *</label>
+    <input id="setup-room" placeholder="e.g., ECE-204" />
+    <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+      <button id="btn-setup-cancel" class="btn sec hidden" onclick="showTab('home')">CANCEL</button>
+      <button class="btn green" onclick="submitCreateRegister()">CREATE REGISTER</button>
+    </div>
+  </div>
+
+  <!-- HOME DASHBOARD -->
+  <div id="view-home" class="hidden">
+    <div class="card" id="home-meta"></div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="lbl">Current Register</div><div class="val" id="kpi-reg">—</div></div>
+      <div class="kpi"><div class="lbl">Total Entries</div><div class="val" id="kpi-total">0</div></div>
+      <div class="kpi"><div class="lbl">Remaining</div><div class="val" id="kpi-rem">1000</div></div>
+      <div class="kpi"><div class="lbl">Active</div><div class="val" id="kpi-active">0</div></div>
+      <div class="kpi"><div class="lbl">Struck-Off</div><div class="val" id="kpi-struck">0</div></div>
+    </div>
+    <div class="card">
+      <div class="btn-grid">
+        <button id="btn-new-entry" class="btn green" onclick="openNewEntry()">NEW INWARD ENTRY</button>
+        <button class="btn" onclick="showTab('register')">VIEW INWARD REGISTER</button>
+        <button class="btn" onclick="showTab('search')">SEARCH ENTRIES</button>
+        <button class="btn" onclick="openExportPdfModal()">EXPORT PDF</button>
+        <button class="btn" onclick="runBackup(true)">BACKUP REGISTER</button>
+        <button class="btn sec" onclick="openRestoreModal()">RESTORE BACKUP</button>
+        <button class="btn sec" onclick="showTab('archive')">ARCHIVED REGISTERS</button>
+        <button id="btn-close-reg" class="btn red" onclick="openCloseRegister()">CLOSE REGISTER</button>
+        <button class="btn sec" onclick="showTab('settings')">SETTINGS</button>
+        <button class="btn sec" onclick="AndroidBridge.exitApp()">EXIT</button>
+      </div>
+      <button id="btn-create-new" class="btn green hidden" style="width:100%;margin-top:10px;" onclick="openCreateNewRegister()">CREATE NEW REGISTER</button>
+    </div>
+  </div>
+
+  <!-- NEW ENTRY VIEW -->
+  <div id="view-entry" class="card hidden">
+    <h3 style="margin:0 0 8px;color:var(--navy);">NEW INWARD ENTRY</h3>
+    <div class="row3">
+      <div><label class="fld">Serial No.</label><input id="ent-sno" readonly /></div>
+      <div><label class="fld">Date (Auto)</label><input id="ent-date" readonly /></div>
+      <div><label class="fld">Time (Auto)</label><input id="ent-time" readonly /></div>
+    </div>
+    <label class="fld">DESCRIPTION OF MATERIAL / DOCUMENT / ITEM RECEIVED *</label>
+    <textarea id="ent-desc" placeholder="Enter complete description of material, equipment, or document received..."></textarea>
+    <label class="fld">NAME OF PERSON / RECEIVED FROM *</label>
+    <input id="ent-person" placeholder="Full name of person" />
+    <label class="fld">SIGNATURE * (Sign with finger or stylus)</label>
+    <canvas id="sigCanvas"></canvas>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+      <button class="btn sec" onclick="sigUndo()">Undo</button>
+      <button class="btn sec" onclick="sigRedo()">Redo</button>
+      <button class="btn sec" onclick="sigClear()">Clear</button>
+      <button class="btn sec" onclick="sigPreview()">Preview</button>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+      <button class="btn sec" onclick="showTab('home')">CANCEL</button>
+      <button class="btn green" onclick="openEntryPreview()">PREVIEW &amp; SAVE ENTRY</button>
+    </div>
+  </div>
+
+  <!-- RULED REGISTER VIEW -->
+  <div id="view-register" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+      <div>
+        <button class="btn sec" onclick="changePage(-1)">◀ Prev</button>
+        <span id="reg-page-info" style="font-size:12px;font-weight:700;margin:0 6px;">Page 1</span>
+        <button class="btn sec" onclick="changePage(1)">Next ▶</button>
+      </div>
+      <button class="btn" onclick="openExportPdfModal()">EXPORT PDF</button>
+    </div>
+    <div class="paper">
+      <div class="paper-hdr" id="paper-header"></div>
+      <div id="register-list"></div>
+    </div>
+  </div>
+
+  <!-- SEARCH VIEW -->
+  <div id="view-search" class="hidden">
+    <div class="card">
+      <h3 style="margin:0 0 8px;color:var(--navy);">SEARCH ENTRIES (OFFLINE)</h3>
+      <div class="row2">
+        <input id="srch-sno" placeholder="Serial Number" />
+        <input id="srch-person" placeholder="Person Name" />
+      </div>
+      <div class="row2" style="margin-top:6px;">
+        <input id="srch-desc" placeholder="Description keyword" />
+        <input id="srch-comment" placeholder="Comment keyword" />
+      </div>
+      <div class="row3" style="margin-top:6px;">
+        <input id="srch-date" placeholder="DD-MM-YYYY" />
+        <input id="srch-month" placeholder="Month (01-12)" />
+        <input id="srch-year" placeholder="Year (YYYY)" />
+      </div>
+      <div class="row2" style="margin-top:6px;">
+        <select id="srch-status">
+          <option value="ALL">ALL ENTRIES</option>
+          <option value="ACTIVE">ACTIVE ENTRIES</option>
+          <option value="STRUCK_OFF">STRUCK-OFF ENTRIES</option>
+          <option value="WITH_COMMENTS">ENTRIES WITH COMMENTS</option>
+        </select>
+        <button class="btn" onclick="runSearch()">SEARCH</button>
+      </div>
+    </div>
+    <div id="search-results"></div>
+  </div>
+
+  <!-- ARCHIVE VIEW -->
+  <div id="view-archive" class="hidden">
+    <div class="card">
+      <h3 style="margin:0 0 8px;color:var(--navy);">ARCHIVED REGISTERS (READ-ONLY)</h3>
+      <div id="archive-list"></div>
+    </div>
+  </div>
+
+  <!-- BACKUP VIEW -->
+  <div id="view-backup" class="hidden">
+    <div class="card">
+      <h3 style="margin:0 0 8px;color:var(--navy);">OFFLINE BACKUP &amp; RESTORE</h3>
+      <p style="font-size:12px;color:var(--muted);">
+        Backups are saved as portable ZIP files in <b>Downloads/ECE_Lab_Inward_Book/</b> containing database.json, signatures/, manifest.json, and integrity.json.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn" onclick="runBackup(true)">BACKUP ACTIVE REGISTER (ZIP)</button>
+        <button class="btn sec" onclick="runBackup(false)">BACKUP COMPLETE DATABASE (ALL REGISTERS)</button>
+        <button class="btn sec" onclick="openRestoreModal()">RESTORE REGISTER FROM ZIP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS VIEW -->
+  <div id="view-settings" class="hidden">
+    <div class="card">
+      <h3 style="margin:0 0 8px;color:var(--navy);">LABORATORY CONFIGURATION (AUDITED)</h3>
+      <label class="fld">Laboratory Name</label><input id="cfg-lab" />
+      <label class="fld">Faculty / Lab Incharge</label><input id="cfg-faculty" />
+      <label class="fld">Room Number</label><input id="cfg-room" />
+      <button class="btn" style="margin-top:10px;" onclick="saveConfig()">SAVE CONFIGURATION</button>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;color:var(--navy);">ADMIN PIN &amp; SHA-256 INTEGRITY</h3>
+      <div id="pin-status" style="font-size:12px;margin-bottom:8px;"></div>
+      <div class="row2">
+        <input id="pin-new" type="password" placeholder="New PIN (4+ chars)" />
+        <button class="btn" onclick="saveAdminPin()">SET / UPDATE PIN</button>
+      </div>
+      <button class="btn sec" style="margin-top:8px;" onclick="disablePin()">DISABLE ADMIN PIN</button>
+      <hr style="border:none;border-top:1px solid #D9E2EC;margin:12px 0;" />
+      <p style="font-size:11.5px;color:var(--muted);margin:0 0 8px;">
+        SHA-256 integrity hashing is a local tamper-detection mechanism, not a legally certified digital signature.
+      </p>
+      <button class="btn" onclick="verifyActiveIntegrity()">VERIFY REGISTER INTEGRITY</button>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px;color:var(--navy);">AUDIT TRAIL (READ-ONLY)</h3>
+      <div style="overflow-x:auto;"><table class="tbl" id="audit-table"></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="nav-bar" id="bottom-nav">
+  <button class="nav-btn active" data-tab="home" onclick="showTab('home')">HOME</button>
+  <button class="nav-btn" data-tab="register" onclick="showTab('register')">REGISTER</button>
+  <button class="nav-btn" data-tab="search" onclick="showTab('search')">SEARCH</button>
+  <button class="nav-btn" data-tab="archive" onclick="showTab('archive')">ARCHIVE</button>
+  <button class="nav-btn" data-tab="backup" onclick="showTab('backup')">BACKUP</button>
+  <button class="nav-btn" data-tab="settings" onclick="showTab('settings')">SETTINGS</button>
+</div>
+
+<!-- GENERIC MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+let APP_STATE = null;
+let CURRENT_REG_ID = null;
+let CURRENT_READ_ONLY = false;
+let CURRENT_PAGE = 1;
+const PAGE_SIZE = 10;
+
+function callBridge(fnName, ...args) {
+  const raw = AndroidBridge[fnName](...args);
+  const res = JSON.parse(raw);
+  if (!res.ok) throw new Error(res.error || 'Operation failed');
+  return res.data;
+}
+
+function requirePin(actionLabel) {
+  if (!APP_STATE || !APP_STATE.pin_enabled) return true;
+  const pin = prompt("Enter Administrator PIN for: " + actionLabel);
+  if (pin === null) return false;
+  if (!AndroidBridge.verifyAdminPin(pin)) {
+    alert("Invalid Administrator PIN.");
+    return false;
+  }
+  return true;
+}
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
+function openModal(html) {
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-bg').classList.add('open');
+}
+
+function refreshState() {
+  APP_STATE = callBridge('getState');
+  const all = APP_STATE.all_registers || [];
+  if (all.length === 0) {
+    document.getElementById('bottom-nav').classList.add('hidden');
+    showOnly('view-setup');
+    return;
+  }
+  document.getElementById('bottom-nav').classList.remove('hidden');
+  const active = APP_STATE.active_register;
+  const displayReg = active || all[0];
+  CURRENT_REG_ID = displayReg.register_id;
+  CURRENT_READ_ONLY = !active;
+
+  document.getElementById('home-meta').innerHTML =
+    `<b>Laboratory:</b> ${esc(displayReg.lab_name)} &nbsp;|&nbsp; <b>Room:</b> ${esc(displayReg.room_number)}<br>` +
+    `<b>Faculty / Incharge:</b> ${esc(displayReg.faculty_name)}<br>` +
+    `<b>Register No.:</b> #${displayReg.register_number} (${esc(displayReg.register_id)}) &nbsp;|&nbsp; ` +
+    `<b>Created:</b> ${esc(displayReg.creation_date)} &nbsp;|&nbsp; ` +
+    `<b>Status:</b> <span style="color:${active ? '#146C43' : '#B91C1C'};font-weight:800;">${esc(displayReg.status)}</span>`;
+
+  document.getElementById('kpi-reg').textContent = active ? '#' + active.register_number : 'CLOSED';
+  document.getElementById('kpi-total').textContent = `${displayReg.total_entries} / ${displayReg.max_entries}`;
+  document.getElementById('kpi-rem').textContent = displayReg.remaining_entries;
+  document.getElementById('kpi-active').textContent = displayReg.active_entries;
+  document.getElementById('kpi-struck').textContent = displayReg.struck_off_entries;
+
+  document.getElementById('btn-new-entry').disabled = !active;
+  document.getElementById('btn-close-reg').disabled = !active;
+  document.getElementById('btn-create-new').classList.toggle('hidden', !!active);
+
+  document.getElementById('cfg-lab').value = active ? active.lab_name : '';
+  document.getElementById('cfg-faculty').value = active ? active.faculty_name : '';
+  document.getElementById('cfg-room').value = active ? active.room_number : '';
+  document.getElementById('pin-status').innerHTML =
+    `Administrator PIN Status: <b>${APP_STATE.pin_enabled ? 'ENABLED (PBKDF2-SHA256)' : 'DISABLED'}</b>`;
+}
+
+function showOnly(id) {
+  ['view-setup','view-home','view-entry','view-register','view-search','view-archive','view-backup','view-settings']
+    .forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+}
+
+function showTab(tab) {
+  refreshState();
+  if ((APP_STATE.all_registers || []).length === 0) return;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  showOnly('view-' + tab);
+  if (tab === 'register') renderRegisterPage();
+  if (tab === 'search') runSearch();
+  if (tab === 'archive') renderArchives();
+  if (tab === 'settings') renderAudit();
+}
+
+function submitCreateRegister() {
+  try {
+    callBridge('createRegister',
+      document.getElementById('setup-lab').value,
+      document.getElementById('setup-faculty').value,
+      document.getElementById('setup-room').value);
+    showTab('home');
+  } catch (e) { alert(e.message); }
+}
+
+function openCreateNewRegister() {
+  if (!requirePin('Create New Register')) return;
+  const last = (APP_STATE.all_registers || [])[0];
+  if (last) {
+    document.getElementById('setup-lab').value = last.lab_name;
+    document.getElementById('setup-faculty').value = last.faculty_name;
+    document.getElementById('setup-room').value = last.room_number;
+  }
+  document.getElementById('btn-setup-cancel').classList.remove('hidden');
+  showOnly('view-setup');
+}
+
+// ---- SIGNATURE PAD ----
+let strokes = [], redoStack = [], curStroke = null, drawing = false;
+function initCanvas() {
+  const c = document.getElementById('sigCanvas');
+  c.width = c.clientWidth || 340;
+  c.height = 165;
+  redrawSig();
+  const getPos = e => {
+    const r = c.getBoundingClientRect();
+    const p = e.touches ? e.touches[0] : e;
+    return { x: p.clientX - r.left, y: p.clientY - r.top };
+  };
+  c.onpointerdown = e => { drawing = true; curStroke = [getPos(e)]; strokes.push(curStroke); redoStack = []; redrawSig(); };
+  c.onpointermove = e => { if (!drawing) return; curStroke.push(getPos(e)); redrawSig(); };
+  c.onpointerup = () => { drawing = false; };
+}
+function redrawSig() {
+  const c = document.getElementById('sigCanvas');
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = '#D9E2EC'; ctx.setLineDash([4,4]); ctx.beginPath();
+  ctx.moveTo(12, c.height * 0.78); ctx.lineTo(c.width - 12, c.height * 0.78); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#102A43'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  strokes.forEach(s => {
+    if (s.length < 2) return;
+    ctx.beginPath(); ctx.moveTo(s[0].x, s[0].y);
+    for (let i = 1; i < s.length; i++) ctx.lineTo(s[i].x, s[i].y);
+    ctx.stroke();
+  });
+}
+function sigUndo() { if (strokes.length) { redoStack.push(strokes.pop()); redrawSig(); } }
+function sigRedo() { if (redoStack.length) { strokes.push(redoStack.pop()); redrawSig(); } }
+function sigClear() { strokes = []; redoStack = []; redrawSig(); }
+function sigPreview() {
+  const url = document.getElementById('sigCanvas').toDataURL('image/png');
+  openModal(`<h3>Signature Preview</h3><img src="${url}" style="width:100%;border:1px solid #9FB3C8;" /><br><br><button class="btn sec" onclick="closeModal()">Close</button>`);
+}
+
+function openNewEntry() {
+  refreshState();
+  const reg = APP_STATE.active_register;
+  if (!reg) return;
+  if (reg.total_entries >= reg.max_entries) {
+    openModal(`<h3>REGISTER CAPACITY REACHED – 1,000 ENTRIES</h3>
+      <p style="font-size:12.5px;">No entries are overwritten. Choose an option:</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn" onclick="closeModal();openExportPdfModal()">EXPORT PDF</button>
+        <button class="btn" onclick="closeModal();runBackup(true)">BACKUP</button>
+        <button class="btn red" onclick="closeModal();openCloseRegister()">CLOSE REGISTER</button>
+        <button class="btn sec" onclick="closeModal()">Dismiss</button>
+      </div>`);
+    return;
+  }
+  document.getElementById('ent-sno').value = reg.next_serial_number;
+  document.getElementById('ent-date').value = APP_STATE.current_date;
+  document.getElementById('ent-time').value = APP_STATE.current_time;
+  document.getElementById('ent-desc').value = '';
+  document.getElementById('ent-person').value = '';
+  strokes = []; redoStack = [];
+  showOnly('view-entry');
+  setTimeout(initCanvas, 50);
+}
+
+function openEntryPreview() {
+  const desc = document.getElementById('ent-desc').value.trim();
+  const person = document.getElementById('ent-person').value.trim();
+  if (!desc || !person) { alert("Description and Person Name are required."); return; }
+  if (!strokes.some(s => s.length >= 2)) { alert("Please capture a signature first."); return; }
+  const sigUrl = document.getElementById('sigCanvas').toDataURL('image/png');
+  const sno = document.getElementById('ent-sno').value;
+  const dt = document.getElementById('ent-date').value;
+  const tm = document.getElementById('ent-time').value;
+  openModal(`
+    <h3 style="margin-top:0;color:var(--navy);">PREVIEW ENTRY (RULED-BOOK FORMAT)</h3>
+    <p style="color:var(--red);font-size:12px;">Once saved, this entry is <b>PERMANENTLY LOCKED</b> and cannot be edited or deleted.</p>
+    <div class="paper"><div class="ruled-entry">
+      <div class="entry-top"><span class="sno-pill">S.No. ${esc(sno)}</span><span class="dt-txt">${esc(dt)} ${esc(tm)}</span></div>
+      <div class="desc-txt">${esc(desc)}</div>
+      <div class="entry-meta"><b>Person: ${esc(person)}</b><img class="sig-img" src="${sigUrl}" /></div>
+    </div></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px;">
+      <button class="btn sec" onclick="closeModal()">CANCEL</button>
+      <button class="btn green" onclick="confirmSaveEntry()">SAVE ENTRY</button>
+    </div>`);
+}
+
+function confirmSaveEntry() {
+  try {
+    const sigUrl = document.getElementById('sigCanvas').toDataURL('image/png');
+    callBridge('addEntry', APP_STATE.active_register.register_id,
+      document.getElementById('ent-desc').value,
+      document.getElementById('ent-person').value, sigUrl);
+    closeModal();
+    alert("ENTRY SAVED SUCCESSFULLY\nTHIS ENTRY IS NOW LOCKED.");
+    showTab('register');
+  } catch (e) { alert(e.message); }
+}
+
+// ---- RULED REGISTER RENDERING ----
+function renderEntryHtml(e, readOnly) {
+  let cmts = '';
+  if (e.comments && e.comments.length) {
+    cmts = `<div class="comments-box"><b>COMMENTS / REMARKS:</b><br>` +
+      e.comments.map(c => `• [${esc(c.comment_date)} ${esc(c.comment_time)}]${c.author ? ' <i>(' + esc(c.author) + ')</i>' : ''}: ${esc(c.comment_text)}`).join('<br>') +
+      `</div>`;
+  }
+  let strike = e.is_struck_off
+    ? `<div class="strike-banner">STRUCK OFF — Reason: ${esc(e.strike_off_reason)} | Date: ${esc(e.strike_off_date)} | Time: ${esc(e.strike_off_time)}</div>`
+    : '';
+  let actions = !readOnly
+    ? `<div class="entry-actions">
+         <button class="btn sec" onclick="openAddComment(${e.entry_id}, ${e.serial_number})">ADD COMMENTS</button>
+         ${e.is_struck_off ? '' : `<button class="btn red" onclick="openStrikeOff(${e.entry_id}, ${e.serial_number})">STRIKE OFF THE LINE</button>`}
+       </div>` : '';
+  return `<div class="ruled-entry ${e.is_struck_off ? 'struck' : ''}">
+    <div class="entry-top"><span class="sno-pill">S.No. ${e.serial_number}</span><span class="dt-txt">${esc(e.entry_date)} | ${esc(e.entry_time)}</span></div>
+    <div class="desc-txt">${esc(e.description)}</div>
+    <div class="entry-meta">
+      <div class="person-txt"><b>Received From:</b> ${esc(e.person_name)}</div>
+      ${e.signature_data_url ? `<img class="sig-img" src="${e.signature_data_url}" />` : ''}
+    </div>
+    ${strike}${cmts}${actions}
+  </div>`;
+}
+
+function renderRegisterPage(customRegId, customRO) {
+  const rid = customRegId || CURRENT_REG_ID;
+  const ro = customRO !== undefined ? customRO : CURRENT_READ_ONLY;
+  const reg = (APP_STATE.all_registers || []).find(r => r.register_id === rid);
+  if (!reg) return;
+  const totalPages = Math.max(1, Math.ceil(reg.total_entries / PAGE_SIZE));
+  if (CURRENT_PAGE > totalPages) CURRENT_PAGE = totalPages;
+  if (CURRENT_PAGE < 1) CURRENT_PAGE = 1;
+  document.getElementById('reg-page-info').textContent = `Page ${CURRENT_PAGE} of ${totalPages}`;
+  document.getElementById('paper-header').innerHTML =
+    `<b>NATIONAL INSTITUTE OF TECHNOLOGY WARANGAL</b><br>DEPARTMENT OF ELECTRONICS AND COMMUNICATION ENGINEERING<br>` +
+    `<b>LAB INWARD BOOK</b> — ${esc(reg.lab_name)} (Room: ${esc(reg.room_number)}) | Register #${reg.register_number} | Page ${CURRENT_PAGE}${ro ? ' [READ-ONLY]' : ''}`;
+  const entries = callBridge('getEntries', rid, (CURRENT_PAGE - 1) * PAGE_SIZE, PAGE_SIZE);
+  document.getElementById('register-list').innerHTML = entries.length
+    ? entries.map(e => renderEntryHtml(e, ro)).join('')
+    : `<div style="padding:36px;text-align:center;color:var(--muted);">No entries recorded yet.</div>`;
+}
+function changePage(delta) { CURRENT_PAGE += delta; renderRegisterPage(); }
+
+function openAddComment(entryId, sno) {
+  openModal(`<h3>Add Comment — S.No. ${sno}</h3>
+    <label class="fld">Comment Author (Optional)</label><input id="cmt-auth" placeholder="Faculty / Lab Tech Name" />
+    <label class="fld">Comment / Remark *</label><textarea id="cmt-txt" placeholder="Enter comment..."></textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+      <button class="btn sec" onclick="closeModal()">CANCEL</button>
+      <button class="btn green" onclick="submitComment(${entryId})">SAVE COMMENT</button>
+    </div>`);
+}
+function submitComment(entryId) {
+  try {
+    callBridge('addComment', entryId, document.getElementById('cmt-txt').value, document.getElementById('cmt-auth').value);
+    closeModal(); refreshState(); renderRegisterPage();
+  } catch (e) { alert(e.message); }
+}
+
+function openStrikeOff(entryId, sno) {
+  openModal(`<h3 style="color:var(--red);">ARE YOU SURE YOU WANT TO STRIKE OFF THIS ENTRY?</h3>
+    <p style="font-size:12px;">Original S.No. ${sno} remains preserved and visible. Serial number will never be reused.</p>
+    <label class="fld">Strike-Off Reason *</label>
+    <select id="so-reason">
+      <option>Incorrect entry</option><option>Duplicate entry</option>
+      <option>Entry made in error</option><option>Item not received</option><option>Entry cancelled</option>
+    </select>
+    <label class="fld">Authorized By (Optional)</label><input id="so-auth" />
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+      <button class="btn sec" onclick="closeModal()">CANCEL</button>
+      <button class="btn red" onclick="submitStrikeOff(${entryId})">CONFIRM STRIKE OFF</button>
+    </div>`);
+}
+function submitStrikeOff(entryId) {
+  try {
+    callBridge('strikeOffEntry', entryId, document.getElementById('so-reason').value, document.getElementById('so-auth').value);
+    closeModal(); refreshState(); renderRegisterPage();
+  } catch (e) { alert(e.message); }
+}
+
+// ---- SEARCH ----
+function runSearch() {
+  if (!CURRENT_REG_ID) return;
+  const f = {
+    serial_number: document.getElementById('srch-sno').value,
+    person_name: document.getElementById('srch-person').value,
+    description: document.getElementById('srch-desc').value,
+    comment: document.getElementById('srch-comment').value,
+    date: document.getElementById('srch-date').value,
+    month: document.getElementById('srch-month').value,
+    year: document.getElementById('srch-year').value,
+    status_filter: document.getElementById('srch-status').value
+  };
+  const rows = callBridge('searchEntries', CURRENT_REG_ID, JSON.stringify(f));
+  document.getElementById('search-results').innerHTML = rows.length
+    ? `<div class="paper">${rows.map(e => renderEntryHtml(e, true)).join('')}</div>`
+    : `<div class="card" style="text-align:center;color:var(--muted);">No matching entries found.</div>`;
+}
+
+// ---- ARCHIVE ----
+function renderArchives() {
+  const list = APP_STATE.archived_registers || [];
+  if (!list.length) {
+    document.getElementById('archive-list').innerHTML = `<p style="color:var(--muted);">No archived registers yet.</p>`;
+    return;
+  }
+  document.getElementById('archive-list').innerHTML = list.map(r => `
+    <div class="card" style="margin-bottom:8px;">
+      <b>Register #${r.register_number}</b> — ${esc(r.lab_name)} (Room: ${esc(r.room_number)})<br>
+      <span style="font-size:11.5px;color:var(--muted);">Incharge: ${esc(r.faculty_name)} | Created: ${esc(r.creation_date)} | Closed: ${esc(r.closure_date)}<br>
+      Total: ${r.total_entries} | Active: ${r.active_entries} | Struck-Off: ${r.struck_off_entries}</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+        <button class="btn sec" onclick="viewArchived('${r.register_id}')">VIEW</button>
+        <button class="btn" onclick="exportPdfDirect('${r.register_id}','COMPLETE')">EXPORT PDF</button>
+        <button class="btn sec" onclick="backupSpecific('${r.register_id}')">BACKUP</button>
+        <button class="btn sec" onclick="verifySpecific('${r.register_id}')">VERIFY INTEGRITY</button>
+      </div>
+    </div>`).join('');
+}
+function viewArchived(rid) {
+  CURRENT_PAGE = 1;
+  showOnly('view-register');
+  renderRegisterPage(rid, true);
+}
+
+// ---- CLOSURE, PDF, BACKUP, RESTORE, SETTINGS ----
+function openCloseRegister() {
+  const reg = APP_STATE.active_register;
+  if (!reg || !requirePin('Close Register')) return;
+  openModal(`<h3 style="color:var(--red);">CLOSE THIS REGISTER?</h3>
+    <p style="font-size:12px;">After closure, no new entries can be added. All records remain preserved for viewing, PDF export, and backup.</p>
+    <p style="font-size:12px;"><b>Lab:</b> ${esc(reg.lab_name)} | <b>Room:</b> ${esc(reg.room_number)}<br>
+    <b>Total:</b> ${reg.total_entries} | <b>Active:</b> ${reg.active_entries} | <b>Struck-Off:</b> ${reg.struck_off_entries} | <b>Comments:</b> ${reg.comments_count}</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button class="btn sec" onclick="closeModal()">CANCEL</button>
+      <button class="btn red" onclick="confirmCloseRegister()">CLOSE REGISTER</button>
+    </div>`);
+}
+function confirmCloseRegister() {
+  try {
+    callBridge('closeRegister', APP_STATE.active_register.register_id);
+    closeModal(); alert("REGISTER CLOSED SUCCESSFULLY"); showTab('home');
+  } catch (e) { alert(e.message); }
+}
+
+function openExportPdfModal() {
+  openModal(`<h3>EXPORT REGISTER PDF</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn" onclick="exportPdfDirect('${CURRENT_REG_ID}','COMPLETE')">EXPORT COMPLETE REGISTER</button>
+      <button class="btn sec" onclick="exportPdfDirect('${CURRENT_REG_ID}','PAGE')">EXPORT CURRENT PAGE (Page ${CURRENT_PAGE})</button>
+      <button class="btn sec" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+function exportPdfDirect(rid, scope) {
+  try {
+    const path = callBridge('exportPdf', rid, scope, CURRENT_PAGE, '', '');
+    closeModal(); alert("PDF exported successfully to:\n" + path);
+  } catch (e) { alert(e.message); }
+}
+
+function runBackup(activeOnly) {
+  try {
+    const rid = activeOnly && APP_STATE.active_register ? APP_STATE.active_register.register_id : '';
+    const path = callBridge('backupZip', rid);
+    alert("Backup ZIP saved to:\n" + path);
+  } catch (e) { alert(e.message); }
+}
+function backupSpecific(rid) {
+  try { alert("Archive Backup ZIP saved to:\n" + callBridge('backupZip', rid)); }
+  catch (e) { alert(e.message); }
+}
+
+function openRestoreModal() {
+  if (!requirePin('Restore Backup')) return;
+  openModal(`<h3>RESTORE BACKUP ZIP</h3>
+    <p style="font-size:12px;">Choose restore mode, then select your ECE_LAB_BACKUP.zip file:</p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn" onclick="startRestore('RESTORE_ARCHIVED')">RESTORE ARCHIVED REGISTER (Safe)</button>
+      <button class="btn sec" onclick="startRestore('RESTORE_NEW')">RESTORE AS NEW REGISTER</button>
+      <button class="btn red" onclick="startRestore('REPLACE_CURRENT')">REPLACE CURRENT REGISTER (Admin Confirm)</button>
+      <button class="btn sec" onclick="closeModal()">Cancel</button>
+    </div>`);
+}
+function startRestore(mode) {
+  if (mode === 'REPLACE_CURRENT' && !confirm("Replace ALL current register records with the selected backup?")) return;
+  closeModal();
+  AndroidBridge.pickZipToRestore(mode);
+}
+window.onRestoreComplete = function(jsonStr) {
+  const res = JSON.parse(jsonStr);
+  if (res.ok) { alert("Backup restored successfully (" + res.entries_restored + " entries)."); showTab('home'); }
+  else alert("Restore failed: " + res.error);
+};
+
+function saveConfig() {
+  if (!APP_STATE.active_register || !requirePin('Update Configuration')) return;
+  try {
+    callBridge('updateConfig', APP_STATE.active_register.register_id,
+      document.getElementById('cfg-lab').value,
+      document.getElementById('cfg-faculty').value,
+      document.getElementById('cfg-room').value);
+    alert("Configuration updated and logged in Audit Trail.");
+    refreshState(); renderAudit();
+  } catch (e) { alert(e.message); }
+}
+function saveAdminPin() {
+  if (APP_STATE.pin_enabled && !requirePin('Change Admin PIN')) return;
+  try {
+    callBridge('setAdminPin', document.getElementById('pin-new').value);
+    document.getElementById('pin-new').value = '';
+    alert("Administrator PIN saved securely.");
+    refreshState(); renderAudit();
+  } catch (e) { alert(e.message); }
+}
+function disablePin() {
+  if (!APP_STATE.pin_enabled || !requirePin('Disable Admin PIN')) return;
+  callBridge('disableAdminPin');
+  alert("Administrator PIN disabled.");
+  refreshState(); renderAudit();
+}
+function verifyActiveIntegrity() {
+  if (!CURRENT_REG_ID) return;
+  verifySpecific(CURRENT_REG_ID);
+}
+function verifySpecific(rid) {
+  if (!requirePin('Verify Register Integrity')) return;
+  const r = callBridge('verifyIntegrity', rid);
+  if (r.verified) alert("REGISTER INTEGRITY VERIFIED\nChecked " + r.checked_entries + " entries.\n\n" + r.notice);
+  else alert("INTEGRITY WARNING\n" + r.mismatches.map(m => "S.No. " + m.serial_number + ": " + m.reason).join("\n") + "\n\n" + r.notice);
+  renderAudit();
+}
+function renderAudit() {
+  const rows = callBridge('getAuditTrail', 'ALL');
+  document.getElementById('audit-table').innerHTML =
+    `<tr><th>ID</th><th>Date/Time</th><th>Event</th><th>Description</th></tr>` +
+    rows.map(a => `<tr><td>${a.audit_id}</td><td>${esc(a.event_date)}<br>${esc(a.event_time)}</td><td><b>${esc(a.event_type)}</b></td><td>${esc(a.event_description)}</td></tr>`).join('');
+}
+
+window.onload = () => {
+  refreshState();
+  if ((APP_STATE.all_registers || []).length > 0) showTab('home');
+};
+</script>
+</body>
+</html>
